@@ -57,7 +57,7 @@ const SidebarContent: React.FC<{ onNavigate?: () => void }> = ({ onNavigate }) =
         Async AI Pipeline
       </p>
       <p className="mt-1 text-[11px] leading-relaxed text-slate-500 dark:text-slate-400">
-        PDFs are extracted, chunked, and summarized asynchronously with idempotent retry protection.
+        Upload PDFs and track background extraction and AI summarization in real time.
       </p>
     </div>
   </div>

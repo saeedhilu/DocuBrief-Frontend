@@ -58,5 +58,4 @@ export interface UploadDocumentPayload {
   title?: string;
   summaryStyle: SummaryStyle;
   ocrFallback: boolean;
-  simulateFailure?: boolean;
 }

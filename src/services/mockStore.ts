@@ -24,10 +24,10 @@ const STAGE_SEQUENCE: {
   progress: number;
   label: string;
 }[] = [
-  { stage: 'queued', progress: 12, label: 'Queued in Celery worker pool' },
-  { stage: 'extracting', progress: 38, label: 'Extracting text with PyMuPDF' },
-  { stage: 'chunking', progress: 64, label: 'Splitting document into semantic chunks' },
-  { stage: 'summarizing', progress: 86, label: 'Aggregating AI chunk summaries' },
+  { stage: 'queued', progress: 12, label: 'Queued for processing' },
+  { stage: 'extracting', progress: 38, label: 'Extracting document text' },
+  { stage: 'chunking', progress: 64, label: 'Preparing document sections' },
+  { stage: 'summarizing', progress: 86, label: 'Generating AI summary' },
   { stage: 'completed', progress: 100, label: 'Summary ready' },
 ];
 
@@ -44,7 +44,6 @@ const DEFAULT_SETTINGS: UserSettings = {
   defaultSummaryStyle: 'executive',
   ocrFallbackEnabled: true,
   emailNotifications: true,
-  autoRetryTransientErrors: true,
   theme: 'light',
 };
 
@@ -100,7 +99,7 @@ const SEED_DOCUMENTS: DocumentItem[] = [
     pageCount: 19,
     status: 'extracting',
     progress: 38,
-    stageLabel: 'Extracting text with PyMuPDF',
+    stageLabel: 'Extracting document text',
     retryCount: 0,
     maxRetries: 3,
     ocrApplied: false,
@@ -121,7 +120,7 @@ const SEED_DOCUMENTS: DocumentItem[] = [
     progress: 64,
     stageLabel: 'AI API rate limit exceeded',
     errorMessage:
-      'External AI provider returned HTTP 429 during chunk 11/17 after exponential backoff. Click Retry to resume idempotently.',
+      'Summarization could not be completed due to an upstream processing error. You can retry this document.',
     retryCount: 2,
     maxRetries: 3,
     ocrApplied: true,
@@ -218,7 +217,6 @@ const SEED_SUMMARIES: Record<string, DocumentSummary> = {
 };
 
 const uploadedBlobStore = new Map<string, Blob>();
-const scheduledFailureIds = new Set<string>();
 
 export const delay = (ms = 320) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -314,20 +312,6 @@ function advanceDocumentStage(doc: DocumentItem): DocumentItem {
 
   const currentIdx = STAGE_SEQUENCE.findIndex((s) => s.stage === doc.status);
   const nextStep = STAGE_SEQUENCE[Math.min(currentIdx + 1, STAGE_SEQUENCE.length - 1)];
-
-  if (scheduledFailureIds.has(doc.id) && nextStep.stage === 'summarizing') {
-    scheduledFailureIds.delete(doc.id);
-    return {
-      ...doc,
-      status: 'failed',
-      progress: 68,
-      stageLabel: 'AI summarization timed out',
-      errorMessage:
-        'Simulated transient worker interruption during AI aggregation. Use Retry to re-queue cleanly.',
-      retryCount: doc.retryCount + 1,
-      updatedAt: new Date().toISOString(),
-    };
-  }
 
   const updated: DocumentItem = {
     ...doc,
@@ -468,9 +452,6 @@ export const mockStore = {
 
     const id = `doc_${Date.now()}`;
     uploadedBlobStore.set(id, payload.file);
-    if (payload.simulateFailure) {
-      scheduledFailureIds.add(id);
-    }
 
     const estimatedPages = Math.max(4, Math.min(80, Math.round(payload.file.size / 65000) || 8));
     const totalChunks = Math.max(3, Math.ceil(estimatedPages / 2));
@@ -487,7 +468,7 @@ export const mockStore = {
       pageCount: estimatedPages,
       status: 'queued',
       progress: 12,
-      stageLabel: 'Queued in Celery worker pool',
+      stageLabel: 'Queued for processing',
       retryCount: 0,
       maxRetries: 3,
       ocrApplied: payload.ocrFallback,
@@ -515,7 +496,7 @@ export const mockStore = {
       ...existing,
       status: 'queued',
       progress: 15,
-      stageLabel: 'Re-queued for idempotent retry',
+      stageLabel: 'Queued for retry',
       errorMessage: undefined,
       retryCount: existing.retryCount + 1,
       updatedAt: new Date().toISOString(),

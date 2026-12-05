@@ -208,7 +208,7 @@ const Dashboard: React.FC = () => {
                 value={stats.failedDocuments}
                 subtext={
                   stats.failedDocuments > 0
-                    ? 'Ready for idempotent retry'
+                    ? 'Action required'
                     : 'Zero failed tasks'
                 }
                 icon={<ExclamationTriangleIcon className="h-5 w-5" />}
@@ -228,7 +228,7 @@ const Dashboard: React.FC = () => {
                     {failedDocs.length === 1 ? 'job needs' : 'jobs need'} attention
                   </p>
                   <p className="text-xs text-rose-700 dark:text-rose-300">
-                    Failed jobs preserve extracted chunks so retrying will resume safely without duplicate work.
+                    Review the error details or trigger a manual retry from your workspace.
                   </p>
                 </div>
               </div>

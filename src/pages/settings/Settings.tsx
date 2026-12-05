@@ -184,28 +184,6 @@ const Settings: React.FC = () => {
                 <label className="flex cursor-pointer items-start gap-3 border-t border-slate-200 pt-3 dark:border-slate-700/70">
                   <input
                     type="checkbox"
-                    checked={settings.autoRetryTransientErrors}
-                    onChange={(e) =>
-                      setSettings({
-                        ...settings,
-                        autoRetryTransientErrors: e.target.checked,
-                      })
-                    }
-                    className="mt-0.5 h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
-                  />
-                  <div>
-                    <span className="text-sm font-medium text-slate-800 dark:text-slate-200">
-                      Automatic Exponential Backoff Retries
-                    </span>
-                    <p className="text-xs text-slate-500 dark:text-slate-400">
-                      Automatically retry transient AI provider rate limits up to 3 attempts.
-                    </p>
-                  </div>
-                </label>
-
-                <label className="flex cursor-pointer items-start gap-3 border-t border-slate-200 pt-3 dark:border-slate-700/70">
-                  <input
-                    type="checkbox"
                     checked={settings.emailNotifications}
                     onChange={(e) =>
                       setSettings({ ...settings, emailNotifications: e.target.checked })
@@ -217,7 +195,7 @@ const Settings: React.FC = () => {
                       Summary Completion Notifications
                     </span>
                     <p className="text-xs text-slate-500 dark:text-slate-400">
-                      Receive alerts when long multi-chunk PDF summarization jobs finish.
+                      Receive alerts when long multi-page PDF summarization jobs finish.
                     </p>
                   </div>
                 </label>

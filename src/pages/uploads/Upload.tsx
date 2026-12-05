@@ -19,7 +19,6 @@ const Upload: React.FC = () => {
   const [title, setTitle] = useState('');
   const [summaryStyle, setSummaryStyle] = useState<SummaryStyle>('executive');
   const [ocrFallback, setOcrFallback] = useState(true);
-  const [simulateFailure, setSimulateFailure] = useState(false);
   const [uploadProgress, setUploadProgress] = useState<number | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -65,7 +64,6 @@ const Upload: React.FC = () => {
           title,
           summaryStyle,
           ocrFallback,
-          simulateFailure,
         },
         (pct) => setUploadProgress(pct),
       );
@@ -151,7 +149,7 @@ const Upload: React.FC = () => {
               </div>
             </div>
 
-            <div className="space-y-3 rounded-xl border border-slate-200 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-800/40">
+            <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-800/40">
               <label className="flex cursor-pointer items-start gap-3">
                 <input
                   type="checkbox"
@@ -166,24 +164,6 @@ const Upload: React.FC = () => {
                   </span>
                   <p className="text-xs text-slate-500 dark:text-slate-400">
                     Automatically applies optical character recognition when embedded text is missing.
-                  </p>
-                </div>
-              </label>
-
-              <label className="flex cursor-pointer items-start gap-3 border-t border-slate-200 pt-3 dark:border-slate-700/70">
-                <input
-                  type="checkbox"
-                  checked={simulateFailure}
-                  onChange={(e) => setSimulateFailure(e.target.checked)}
-                  disabled={isSubmitting}
-                  className="mt-0.5 h-4 w-4 rounded border-slate-300 text-amber-600 focus:ring-amber-500"
-                />
-                <div>
-                  <span className="text-sm font-medium text-slate-800 dark:text-slate-200">
-                    Simulate transient job failure (demo)
-                  </span>
-                  <p className="text-xs text-slate-500 dark:text-slate-400">
-                    Test failed job indicators and idempotent Retry recovery in the pipeline.
                   </p>
                 </div>
               </label>
@@ -228,11 +208,11 @@ const Upload: React.FC = () => {
           </div>
           <ol className="space-y-3 text-xs text-slate-600 dark:text-slate-300">
             {[
-              'Validates PDF file signature and size constraints.',
-              'Schedules an asynchronous Celery worker task via Redis.',
-              'Extracts text with PyMuPDF (plus OCR fallback if scanned).',
-              'Splits long documents into token-safe semantic chunks.',
-              'Aggregates chunk insights into your final AI summary.',
+              'Validates PDF file format and size limits.',
+              'Queues the document for background processing.',
+              'Extracts text (with OCR fallback for scanned pages).',
+              'Splits long documents into manageable sections.',
+              'Generates your structured AI summary.',
             ].map((step, idx) => (
               <li key={idx} className="flex items-start gap-2.5">
                 <CheckCircleIcon className="mt-0.5 h-4 w-4 shrink-0 text-emerald-500" />

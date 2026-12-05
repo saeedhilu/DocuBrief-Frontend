@@ -6,6 +6,5 @@ export interface UserSettings {
   defaultSummaryStyle: SummaryStyle;
   ocrFallbackEnabled: boolean;
   emailNotifications: boolean;
-  autoRetryTransientErrors: boolean;
   theme: ThemeMode;
 }
