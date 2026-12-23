@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  BuildingOfficeIcon,
   CalendarIcon,
+  CheckBadgeIcon,
   DocumentTextIcon,
   SparklesIcon,
 } from '@heroicons/react/24/outline';
@@ -19,17 +19,15 @@ const Profile: React.FC = () => {
   const { user, updateProfile } = useAuth();
   const { showToast } = useToast();
 
-  const [name, setName] = useState(user?.name || '');
-  const [email, setEmail] = useState(user?.email || '');
-  const [organization, setOrganization] = useState(user?.organization || '');
+  const [firstName, setFirstName] = useState(user?.firstName || '');
+  const [lastName, setLastName] = useState(user?.lastName || '');
   const [saving, setSaving] = useState(false);
   const [stats, setStats] = useState<DashboardStats | null>(null);
 
   useEffect(() => {
     if (user) {
-      setName(user.name);
-      setEmail(user.email);
-      setOrganization(user.organization || '');
+      setFirstName(user.firstName);
+      setLastName(user.lastName);
     }
   }, [user]);
 
@@ -38,7 +36,7 @@ const Profile: React.FC = () => {
       .getDashboardStats()
       .then(setStats)
       .catch(() => {
-        // optional stats
+        // Optional stats until the documents API is available.
       });
   }, []);
 
@@ -46,7 +44,7 @@ const Profile: React.FC = () => {
     e.preventDefault();
     setSaving(true);
     try {
-      await updateProfile({ name, email, organization });
+      await updateProfile({ firstName: firstName.trim(), lastName: lastName.trim() });
       showToast({
         type: 'success',
         title: 'Profile updated',
@@ -72,7 +70,7 @@ const Profile: React.FC = () => {
           User Profile
         </h1>
         <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-          Manage your identity, organization details, and workspace usage metrics.
+          Manage your identity and review your verified DocuBrief account details.
         </p>
       </div>
 
@@ -87,16 +85,20 @@ const Profile: React.FC = () => {
               {user.name}
             </h2>
             <p className="text-sm text-slate-500 dark:text-slate-400">{user.email}</p>
-            <span className="mt-2 inline-flex rounded-full bg-indigo-50 px-2.5 py-0.5 text-xs font-medium text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300">
-              {user.role}
-            </span>
+            <div className="mt-2 flex flex-wrap items-center justify-center gap-1.5">
+              <span className="inline-flex rounded-full bg-indigo-50 px-2.5 py-0.5 text-xs font-medium text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300">
+                {user.role}
+              </span>
+              {user.isEmailVerified && (
+                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-medium text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">
+                  <CheckBadgeIcon className="h-3.5 w-3.5" />
+                  Verified
+                </span>
+              )}
+            </div>
           </div>
 
           <div className="space-y-2.5 border-t border-slate-200 pt-4 text-xs text-slate-600 dark:border-slate-800 dark:text-slate-300">
-            <div className="flex items-center gap-2">
-              <BuildingOfficeIcon className="h-4 w-4 text-slate-400" />
-              <span>{user.organization || 'Personal Workspace'}</span>
-            </div>
             <div className="flex items-center gap-2">
               <CalendarIcon className="h-4 w-4 text-slate-400" />
               <span>Joined {formatDate(user.createdAt)}</span>
@@ -133,28 +135,29 @@ const Profile: React.FC = () => {
             Account Details
           </h2>
           <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-            Changes update your workspace profile immediately.
+            Changes are persisted directly to your DocuBrief account.
           </p>
 
           <form onSubmit={handleSubmit} className="mt-5 space-y-4">
-            <Input
-              label="Full Name"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              required
-            />
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <Input
+                label="First Name"
+                value={firstName}
+                onChange={(e) => setFirstName(e.target.value)}
+                required
+              />
+              <Input
+                label="Last Name"
+                value={lastName}
+                onChange={(e) => setLastName(e.target.value)}
+              />
+            </div>
             <Input
               label="Email Address"
               type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              required
-            />
-            <Input
-              label="Organization"
-              value={organization}
-              onChange={(e) => setOrganization(e.target.value)}
-              placeholder="e.g., DocuBrief Labs"
+              value={user.email}
+              disabled
+              hint="Your verified email address is used for sign-in and cannot be changed directly."
             />
 
             <div className="flex flex-wrap items-center justify-between gap-3 pt-2">

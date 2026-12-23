@@ -7,6 +7,7 @@ import { ThemeProvider } from './context/ThemeContext';
 import { ToastProvider } from './context/ToastContext';
 import Login from './pages/auth/Login';
 import Register from './pages/auth/Register';
+import VerifyEmail from './pages/auth/VerifyEmail';
 import Dashboard from './pages/dashboard/Dashboard';
 import Documents from './pages/documents/Documents';
 import Profile from './pages/profile/Profile';
@@ -54,6 +55,7 @@ const App: React.FC = () => {
                 </PublicOnly>
               }
             />
+            <Route path="/verify-email" element={<VerifyEmail />} />
             <Route
               element={
                 <RequireAuth>

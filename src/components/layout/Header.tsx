@@ -22,8 +22,8 @@ const Header: React.FC<HeaderProps> = ({ onOpenMobileMenu }) => {
   const { resolvedTheme, toggleTheme } = useTheme();
   const navigate = useNavigate();
 
-  const handleLogout = () => {
-    logout();
+  const handleLogout = async () => {
+    await logout();
     navigate('/login');
   };
 
